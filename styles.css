@@ -237,6 +237,20 @@ kbd{font:1rem var(--mono);border:1px solid #a8aba1;border-radius:4px;padding:2px
 .studio-tile { border-bottom: 9px solid var(--wash); }
 .studio-tile .kicker { color: var(--wash); }
 .detail .next { border-top: 2px solid var(--red); }
+.timeline .year-links { margin: 0 0 clamp(20px,3vw,48px); gap: 0; }
+.timeline .year-links a { border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; padding: 10px 17px; }
+.timeline .year-links a:hover { background: var(--ink); color: white; }
+.timeline .year-group { padding-block: clamp(20px,3vw,52px); }
+.timeline-entry + .timeline-entry { border-top: 1px solid var(--rule); }
+.timeline-entry .entry { padding: 15px 0; min-height: 100px; }
+.timeline-entry h3 { color: var(--ink); }
+.timeline-entry a h3::after { content: ' ↗'; font: .58em var(--sans); color: var(--red); vertical-align: .18em; }
+.timeline-entry a:is(:hover,:focus-visible) h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .13em; }
+.timeline-entry .kicker { color: var(--red); }
+.timeline-entry[data-tone="worlds"] { --red: #205343; }
+.timeline-entry[data-tone="objects"] { --red: #7c3823; }
+.timeline-entry img { max-height: 125px; }
+.timeline-entry#tetris img { object-fit: contain; background: #e4e6eb; }
 @media(min-width: 861px) {
   .work .grid { grid-template-columns: repeat(12,minmax(0,1fr)); align-items: start; }
   .work .card { grid-column: span 7; }
