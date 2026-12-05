@@ -28,6 +28,7 @@
  .studio .feature-spread{display:flex;flex-direction:column}.studio .exhibit{display:block}.studio .feature-menu,.studio .exhibit-frame,.studio .film-caption{position:relative;inset:auto;width:auto;height:auto;transform:none}.studio .feature-menu{padding:16px}.studio .exhibit-frame{aspect-ratio:16/9}
 }
 .nameplate h1 .surname{display:block;white-space:nowrap}.nameplate h1 .surname em{display:inline}@media(max-width:720px),(prefers-reduced-motion:reduce){.nameplate h1 .surname{display:inline}}
+.exhibit-frame:has(#demolition-clip:not([hidden])) #play-collapse::before{content:"■"}
 @media(prefers-reduced-motion:no-preference){
  .studio .exhibit-frame[inert] #play-collapse{visibility:hidden}
 }

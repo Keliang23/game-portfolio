@@ -15,14 +15,11 @@
  function updatePlayback(landed,progress){
   const box=photo.getBoundingClientRect();
   const visible=Math.min(box.bottom,innerHeight)-Math.max(box.top,nav.offsetHeight);
-  if(progress<.60)previewAttempted=false;
-  if(document.hidden||visible<box.height*.5||!landed){
-   if(!clip.hidden&&(!clip.ended||progress<.60))showStill();
-   return;
-  }
-  if(previewAttempted||clipButton.hidden||clip.error)return;
+  if(progress<.60||clipButton.hidden)previewAttempted=false;
+  if(!clip.hidden||demolitionStoppedByUser||previewAttempted||clipButton.hidden||clip.error)return;
+  if(document.hidden||visible<box.height*.5||!landed)return;
   previewAttempted=true;
-  if(clip.hidden)playDemolition();
+  playDemolition();
  }
  function draw(){
   pending=false;
@@ -71,7 +68,7 @@
   }
  });
  new ResizeObserver(sync).observe(nav);new ResizeObserver(queue).observe(stage);
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&!clip.hidden&&!clip.ended)showStill();else queue()});
+ document.addEventListener('visibilitychange',queue);
  reduce.addEventListener('change',()=>{if(reduce.matches&&!clip.hidden)showStill()});
  new MutationObserver(queue).observe(menu,{subtree:true,attributes:true,attributeFilter:['aria-pressed']});
  addEventListener('scroll',queue,{passive:true});addEventListener('resize',sync);reduce.addEventListener('change',queue);sync();draw()

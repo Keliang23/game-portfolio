@@ -3,6 +3,7 @@ const frames = Array.from(document.querySelectorAll('[data-frame]'));
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const clip = document.getElementById('demolition-clip');
 const clipButton = document.getElementById('play-collapse');
+let demolitionStoppedByUser = false;
 function showStill() {
   clip.pause();
   clip.hidden = true;
@@ -10,7 +11,7 @@ function showStill() {
 }
 async function playDemolition() {
   clip.hidden = false;
-  clipButton.textContent = 'Back to still';
+  clipButton.textContent = 'Stop demolition';
   clip.currentTime = 0;
   try {
     await clip.play();
@@ -21,10 +22,10 @@ async function playDemolition() {
 if (clip) {
   clipButton.hidden = false;
   clipButton.addEventListener('click', () => {
-    if (clip.hidden || clip.ended) playDemolition();
-    else showStill();
+    demolitionStoppedByUser = !clip.hidden;
+    if (demolitionStoppedByUser) showStill();
+    else playDemolition();
   });
-  clip.addEventListener('ended', () => { clipButton.textContent = 'Replay demolition'; });
   clip.addEventListener('error', () => {
     showStill();
     clipButton.hidden = true;
