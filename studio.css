@@ -5,11 +5,18 @@
 .nameplate h1{animation:none;font-size:clamp(4.5rem,8.5vw,11rem);line-height:.96;white-space:normal}.nameplate h1 em{display:block}
 .hello{margin:1.3rem 0 0;max-width:34ch}.hello p:last-child{font-size:clamp(1rem,1.28vw,1.4rem)}
 .to-gallery{margin-top:1.35rem;font:600 .8rem var(--mono);background:none;padding:7px 0;border-bottom:1px solid;pointer-events:auto}
-.studio{--print-edge:clamp(4px,.5vw,9px)}
+.studio{--print-edge:clamp(4px,.5vw,9px);container-type:inline-size}
 .print{position:absolute;top:0;left:0;z-index:4;transform-origin:center;overflow:hidden;background:var(--paper);padding:var(--print-edge);box-shadow:0 7px 20px #16201b32}
 .print img{height:calc(100% - 24px);width:100%;object-fit:cover}
 .print figcaption{height:24px;display:flex;align-items:end;justify-content:space-between;font:11px/1.2 var(--mono);color:#262d2b;margin:0;padding:0;border:0;gap:8px}
 .print small{font:inherit;color:#4c5654}.ceramic{z-index:5}
+.uikea-print{
+ display:none;z-index:3;left:42.5%;top:12.5%;width:16.5%;aspect-ratio:4 / 5;
+ --exit:0;
+ transform:translate3d(calc(18% * var(--exit)),calc(-165% * var(--exit)),0)
+           perspective(1150px) rotateY(-5deg) rotate(calc(-7deg - 7deg * var(--exit)));
+}
+.uikea-print img{object-position:57% center}
 .feature-spread{display:contents}.feature-spread .exhibit{display:contents}
 .feature-spread .exhibit-frame{position:absolute;z-index:2;top:0;left:0;aspect-ratio:auto;min-height:0;border:none;transform-origin:center;background:#26302c;animation:none;overflow:hidden}
 .feature-spread .exhibit-frame>a{animation:none;transform:none}
@@ -31,6 +38,7 @@
 .nameplate h1 .surname{display:block;white-space:nowrap}.nameplate h1 .surname em{display:inline}@media(max-width:720px),(prefers-reduced-motion:reduce){.nameplate h1 .surname{display:inline}}
 .exhibit-frame:has(#demolition-clip:not([hidden])) #play-collapse::before{content:"■"}
 @media(prefers-reduced-motion:no-preference){
+ @container (min-width:880px){.uikea-print{display:block}}
  .studio .exhibit-frame{border:solid var(--paper);border-width:calc(var(--print-edge) * var(--paper-amount,1));border-bottom-width:calc((var(--print-edge) + 24px) * var(--paper-amount,1))}
  .studio .exhibit-frame[inert] #play-collapse{visibility:hidden}
 }

@@ -3,6 +3,7 @@
  const ceramic=stage.querySelector('.ceramic'),game=stage.querySelector('.squishy'),photo=stage.querySelector('.exhibit-frame');
  const menu=stage.querySelector('.feature-menu'),cap=stage.querySelector('.film-caption'),nav=document.querySelector('.site-head');
  const skip=stage.querySelector('.to-gallery'),reduce=matchMedia('(prefers-reduced-motion:reduce)');
+ const uikea=stage.querySelector('.uikea-print');
  const clamp=x=>Math.max(0,Math.min(1,x)),smooth=x=>(x=clamp(x),x*x*(3-2*x)),mix=(a,b,p)=>a+(b-a)*p;
  const phase=(p,a,b)=>smooth((p-a)/(b-a));
  let pending=false;
@@ -28,7 +29,7 @@
  function draw(){
   pending=false;
   if(reduce.matches){
-   [name,stage,photo,menu,cap,ceramic,game].forEach(el=>{el.removeAttribute('style');el.inert=false});return
+   [name,stage,photo,menu,cap,ceramic,game,uikea].forEach(el=>{el.removeAttribute('style');el.inert=false});return
   }
   const w=stage.clientWidth,h=stage.clientHeight,small=w<=720;
   const p=clamp((nav.offsetHeight-section.getBoundingClientRect().top)/(section.offsetHeight-h));
@@ -50,7 +51,9 @@
   const cw=w*(small?.57:.265),gw=w*(small?.66:.345);
   print(ceramic,w*mix(small?.33:.42,1.11,u),h*mix(small?.60:.47,-.22,u),cw*(1+.60*u),cw*(small?1.0:1.05)*(1+.60*u),-9-12*u,-16+18*u);
   print(game,w*mix(small?.08:.55,-.98,v)-w*.10*u,h*mix(small?.50:.30,-.35,v)+h*.07*u,gw*(1+.13*u+.85*v),gw*.70*(1+.13*u+.85*v),5-9*u-12*v,-12+10*v);
-  for(const [el,gone] of [[ceramic,u>=1],[game,v>=1]])el.style.visibility=gone?'hidden':'visible';
+  const uikeaExit=phase(p,.055,.36);
+  uikea.style.setProperty('--exit',String(uikeaExit));
+  for(const [el,gone] of [[ceramic,u>=1],[game,v>=1],[uikea,uikeaExit>=1]])el.style.visibility=gone?'hidden':'visible';
   name.style.opacity=String(1-leave);name.style.transform='translateY('+(-h*.12*leave)+'px)';name.style.visibility=leave>=1?'hidden':'visible';setAccess(skip,leave<.95);
   const emerge=phase(p,.66,.955);
   menu.style.top=(small?top+endH+captionH:top)+'px';if(!small)menu.style.height=endH+captionH+'px';else menu.style.height='';
