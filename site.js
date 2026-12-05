@@ -1,8 +1,40 @@
 const mainImage = document.querySelector('.hero-image');
 const frames = document.querySelectorAll('[data-frame]');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const clip = document.getElementById('demolition-clip');
+const clipButton = document.getElementById('play-collapse');
+function showStill() {
+  clip.pause();
+  clip.hidden = true;
+  clipButton.textContent = 'Play demolition';
+}
+if (clip) {
+  clipButton.hidden = false;
+  clipButton.addEventListener('click', async () => {
+    if (!clip.hidden) {
+      showStill();
+      return;
+    }
+    clip.hidden = false;
+    clipButton.textContent = 'Back to still';
+    clip.currentTime = 0;
+    try {
+      await clip.play();
+    } catch {
+      showStill();
+    }
+  });
+  clip.addEventListener('ended', showStill);
+  clip.addEventListener('error', () => {
+    showStill();
+    clipButton.hidden = true;
+  });
+}
 for (const button of frames) {
   button.addEventListener('click', () => {
+    if (button.getAttribute('aria-pressed') === 'true') return;
+    showStill();
+    clipButton.hidden = button.dataset.url !== 'blockbreak.html' || Boolean(clip.error);
     for (const frame of frames) frame.setAttribute('aria-pressed', String(frame === button));
     mainImage.src = button.dataset.frame;
     mainImage.alt = button.dataset.caption;
@@ -12,7 +44,9 @@ for (const button of frames) {
     linkedImage.setAttribute('aria-label', 'Open ' + button.dataset.name);
     title.textContent = button.dataset.name;
     if (!reducedMotion.matches) {
-      mainImage.animate([{clipPath:'inset(0 80% 0 0)',opacity:.7},{clipPath:'inset(0)',opacity:1}], {duration:350,easing:'ease-out'});
+      for (const animation of mainImage.getAnimations()) animation.cancel();
+      mainImage.animate([{clipPath:'inset(0 0 0 94%)', transform:'scale(1.06)'},{clipPath:'inset(0)', transform:'scale(1)'}],
+        {duration:480, easing:'cubic-bezier(.2,.74,.24,1)'});
     }
     document.getElementById('still-caption').textContent = button.dataset.caption;
   });

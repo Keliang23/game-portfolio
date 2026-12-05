@@ -157,3 +157,109 @@ kbd{font:1rem var(--mono);border:1px solid #a8aba1;border-radius:4px;padding:2px
   .site-head nav a{font-size:.81rem;line-height:1.25;white-space:nowrap}
 }
 @media(max-width:350px){.site-head nav{gap:8px}.site-head .symbol{width:18px}.site-head .brand{font-size:1rem}}
+
+/* One catalogue, with a different paper and ink for each medium. */
+:root {
+  --paper: #f6f5ef;
+  --ink: #171b2d;
+  --muted: #4e5263;
+  --rule: #b5b8bf;
+  --red: #233d9b;
+  --wash: #cadbff;
+}
+[data-room="worlds"], .catalog-chapter#worlds, .studio-tile:first-child {
+  --paper: #eff3e9; --wash: #c9dfc6; --red: #205343; --ink: #172c25; --muted: #455b4e;
+}
+[data-room="objects"], .catalog-chapter#objects, .object-tile {
+  --paper: #f6efe5; --wash: #efd2b7; --red: #7c3823; --ink: #37261e; --muted: #645148;
+}
+::selection { background: var(--wash); color: var(--ink); }
+.button, .open-mark { border-radius: 0; }
+.site-head { border-bottom-color: var(--ink); }
+.site-type { border: 0; }
+.hero-wrap { padding-top: 0; }
+.nameplate {
+  display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+  align-items: end; gap: 4vw;
+  padding: clamp(30px, 4vw, 70px) 0 clamp(22px, 3vw, 54px);
+}
+.nameplate h1 {
+  font: 520 clamp(5rem, 11.25vw, 12.3rem)/.87 var(--sans);
+  letter-spacing: -.091em; white-space: nowrap;
+}
+.nameplate h1 em { color: var(--red); letter-spacing: -.09em; }
+.nameplate h1 span { color: var(--red); }
+.hello { max-width: 39ch; padding-bottom: .25em; }
+.hello .kicker { color: var(--red); margin-bottom: 7px; }
+.hello p:last-child { font-size: clamp(.99rem, 1.2vw, 1.32rem); line-height: 1.45; }
+.feature-spread {
+  display: grid; grid-template-columns: minmax(0, .64fr) minmax(0, 1.36fr);
+  background: var(--wash); border-block: 1px solid var(--ink);
+}
+.feature-menu { display: flex; flex-direction: column; align-items: stretch; color: var(--red); padding: clamp(20px, 2.7vw, 52px); }
+.feature-menu h2 { font-size: clamp(2.8rem, 5.3vw, 6rem); margin: 0 0 auto; }
+.project-selector { margin-top: 24px; border-top: 1px solid currentColor; }
+.project-selector button {
+  padding: clamp(8px, 1vw, 18px) 0; min-height: 44px; width: 100%; display: flex;
+  justify-content: space-between; align-items: center; text-align: left; gap: 6px;
+  background: transparent; border-bottom: 1px solid color-mix(in srgb, currentColor 36%, transparent);
+  font-size: clamp(1.05rem, 1.65vw, 2rem); letter-spacing: -.045em; color: var(--ink);
+}
+.project-selector button[aria-pressed="true"] { color: var(--red); font-weight: 650; }
+.selector-arrow { transform: rotate(45deg); opacity: 0; }
+.project-selector button:is([aria-pressed="true"], :hover, :focus-visible) .selector-arrow { opacity: 1; }
+.index-link { align-self: flex-start; margin-top: clamp(18px, 2vw, 36px); font: .8rem var(--mono); }
+.index-link span { display: inline-block; }
+.index-link:hover { text-decoration: underline; }
+.feature-spread .exhibit { min-width: 0; align-self: stretch; display: flex; flex-direction: column; border-left: 1px solid var(--ink); }
+.feature-spread .exhibit-frame { min-height: 0; flex: 1 0 auto; aspect-ratio: 1.77; }
+#demolition-clip { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#play-collapse { position: absolute; bottom: 12px; left: 12px; background: var(--ink); color: white; padding: 9px 12px; font: .8rem var(--mono); }
+#play-collapse::before { content: '▸'; margin-right: .6em; }
+#play-collapse:hover { background: var(--red); }
+.feature-spread .film-caption {
+  display: flex; flex-direction: row; align-items: center; gap: 8px; border-top: 1px solid var(--ink);
+  background: var(--paper); padding: 9px clamp(10px, 1.4vw, 24px);
+}
+.feature-spread:has([data-url="silicon.html"][aria-pressed="true"]) { --wash: #c9dfc6; --red: #205343; }
+.work-head, .detail-heading { border-top: 1px solid var(--ink); padding-top: 14px; }
+.work-head h2 em, .detail-heading h1 em, .catalog-title h1 em { color: var(--red); }
+.catalog-chapter {
+  padding: clamp(18px, 2.6vw, 44px); margin-block: clamp(25px, 3vw, 56px);
+  background: var(--wash); color: var(--ink); scroll-margin-top: 80px;
+}
+.catalog-chapter > header { border: 0; padding-top: 0; }
+.catalog-chapter > header h2 { color: var(--red); }
+.detail-heading { border-color: var(--red); }
+.studio-tile { border-bottom: 9px solid var(--wash); }
+.studio-tile .kicker { color: var(--wash); }
+.detail .next { border-top: 2px solid var(--red); }
+@media(min-width: 861px) {
+  .work .grid { grid-template-columns: repeat(12,minmax(0,1fr)); align-items: start; }
+  .work .card { grid-column: span 7; }
+  .work .card:nth-child(2), .work .card:nth-child(3) { grid-column: span 5; padding-top: clamp(30px,5vw,90px); }
+}
+@media(max-width: 720px) {
+  .nameplate { display: block; }
+  .nameplate h1 { font-size: clamp(3.7rem, 15.5vw, 7rem); }
+  .hello { margin-top: 16px; max-width: 42ch; }
+  .feature-spread { display: flex; flex-direction: column; }
+  .feature-menu { padding: 13px 14px 0; display: grid; grid-template-columns: auto 1fr; align-items: center; }
+  .feature-menu h2 { font-size: 2.05rem; margin: 0; }
+  .index-link { grid-column: 2; grid-row: 1; margin: 0; justify-self: end; align-self: center; }
+  .project-selector { grid-column: 1 / -1; display: flex; gap: 12px; margin-top: 10px; }
+  .project-selector button { font-size: .9rem; width: auto; border: 0; min-height: 44px; }
+  .project-selector button[aria-pressed="true"] { box-shadow: inset 0 -3px var(--red); }
+  .selector-arrow { display: none; }
+  .feature-spread .exhibit { border: 0; border-top: 1px solid var(--ink); }
+  .feature-spread .film-caption { font-size: .71rem; }
+  .catalog-chapter { padding: 18px 12px 26px; }
+}
+@media(prefers-reduced-motion: no-preference) {
+  .nameplate h1 { animation: name-enter .8s cubic-bezier(.15,.72,.25,1) both; }
+  .feature-spread { transition: background-color .4s; }
+  .feature-menu { transition: color .4s; }
+  .project-selector button span, .index-link span { transition: transform .25s, opacity .25s; }
+  .project-selector button:hover span:first-child, .index-link:hover span { transform: translateX(4px); }
+  @keyframes name-enter { from { clip-path: inset(0 0 100%); transform: translateY(.12em); } to { clip-path: inset(-20%); transform: none; } }
+}
