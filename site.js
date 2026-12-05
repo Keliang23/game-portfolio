@@ -1,5 +1,5 @@
-const mainImage = document.querySelector('.hero-image');
-const frames = document.querySelectorAll('[data-frame]');
+let mainImage = document.querySelector('.hero-image');
+const frames = Array.from(document.querySelectorAll('[data-frame]'));
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const clip = document.getElementById('demolition-clip');
 const clipButton = document.getElementById('play-collapse');
@@ -30,27 +30,67 @@ if (clip) {
     clipButton.hidden = true;
   });
 }
+const spread = document.querySelector('.feature-spread');
+let requestedFrame = frames[0];
+let finishTurn = () => {};
 for (const button of frames) {
-  button.addEventListener('click', () => {
-    if (button.getAttribute('aria-pressed') === 'true') return;
+  button.addEventListener('click', async () => {
+    if (requestedFrame === button) return;
+    requestedFrame = button;
+    const previous = frames.find(frame => frame.getAttribute('aria-pressed') === 'true');
+    if (previous === button) return;
+    const nextImage = new Image();
+    nextImage.className = 'hero-image';
+    nextImage.alt = button.dataset.caption;
+    nextImage.src = button.dataset.frame;
+    try {
+      await nextImage.decode();
+    } catch {
+      if (requestedFrame === button) requestedFrame = previous;
+      return;
+    }
+    if (requestedFrame !== button) return;
+    finishTurn();
     showStill();
+    const oldWash = getComputedStyle(spread).backgroundColor;
     clipButton.hidden = button.dataset.url !== 'blockbreak.html' || Boolean(clip.error);
     for (const frame of frames) frame.setAttribute('aria-pressed', String(frame === button));
-    mainImage.src = button.dataset.frame;
-    mainImage.alt = button.dataset.caption;
+    const outgoing = mainImage;
+    outgoing.replaceWith(nextImage);
+    mainImage = nextImage;
     const linkedImage = document.getElementById('still-link');
     const title = document.getElementById('still-title');
     linkedImage.href = title.href = button.dataset.url;
     linkedImage.setAttribute('aria-label', 'Open ' + button.dataset.name);
     title.textContent = button.dataset.name;
-    if (!reducedMotion.matches) {
-      for (const animation of mainImage.getAnimations()) animation.cancel();
-      mainImage.animate([{clipPath:'inset(0 0 0 94%)', transform:'scale(1.06)'},{clipPath:'inset(0)', transform:'scale(1)'}],
-        {duration:480, easing:'cubic-bezier(.2,.74,.24,1)'});
-    }
     document.getElementById('still-caption').textContent = button.dataset.caption;
+    const wash = spread.querySelector('.menu-wash');
+    if (reducedMotion.matches || !wash) return;
+
+    // Slide two real stills over the new ink, leaving a stripe between them.
+    const direction = frames.indexOf(button) > frames.indexOf(previous) ? 1 : -1;
+    const timing = {duration: 820, easing: 'cubic-bezier(.55,.04,.22,1)', fill: 'both'};
+    const move = amount => ({transform: 'translateX(' + amount * direction + '%)'});
+    outgoing.alt = '';
+    nextImage.before(outgoing);
+    wash.style.background = oldWash;
+    const animations = [
+      outgoing.animate([move(0), {...move(-104), offset: .88}, move(-104)], timing),
+      nextImage.animate([move(104), {...move(104), offset: .12}, move(0)], timing),
+      wash.animate([move(0), move(-101)], timing),
+      title.parentElement.animate([{backgroundColor: oldWash}, {backgroundColor: getComputedStyle(title.parentElement).backgroundColor}], timing)
+    ];
+    const clear = () => {
+      for (const animation of animations) animation.cancel();
+      outgoing.remove();
+      wash.style.background = '';
+      finishTurn = () => {};
+    };
+    finishTurn = clear;
+    animations[1].onfinish = () => { if (finishTurn === clear) clear(); };
   });
 }
+reducedMotion.addEventListener('change', () => { if (reducedMotion.matches) finishTurn(); });
 const compareSlider = document.getElementById('compare-slider');
 if (compareSlider) {
   compareSlider.addEventListener('input', () => {
