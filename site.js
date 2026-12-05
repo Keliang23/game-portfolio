@@ -8,23 +8,23 @@ function showStill() {
   clip.hidden = true;
   clipButton.textContent = 'Play demolition';
 }
+async function playDemolition() {
+  clip.hidden = false;
+  clipButton.textContent = 'Back to still';
+  clip.currentTime = 0;
+  try {
+    await clip.play();
+  } catch (error) {
+    if (error.name !== 'AbortError') showStill();
+  }
+}
 if (clip) {
   clipButton.hidden = false;
-  clipButton.addEventListener('click', async () => {
-    if (!clip.hidden) {
-      showStill();
-      return;
-    }
-    clip.hidden = false;
-    clipButton.textContent = 'Back to still';
-    clip.currentTime = 0;
-    try {
-      await clip.play();
-    } catch {
-      showStill();
-    }
+  clipButton.addEventListener('click', () => {
+    if (clip.hidden || clip.ended) playDemolition();
+    else showStill();
   });
-  clip.addEventListener('ended', showStill);
+  clip.addEventListener('ended', () => { clipButton.textContent = 'Replay demolition'; });
   clip.addEventListener('error', () => {
     showStill();
     clipButton.hidden = true;
