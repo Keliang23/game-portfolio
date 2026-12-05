@@ -1,6 +1,6 @@
 (()=>{
  const section=document.querySelector('.frontispiece'),stage=document.querySelector('.studio'),name=stage.querySelector('.nameplate');
- const ceramic=stage.querySelector('.ceramic'),game=stage.querySelector('.observation'),photo=stage.querySelector('.exhibit-frame');
+ const ceramic=stage.querySelector('.ceramic'),game=stage.querySelector('.squishy'),photo=stage.querySelector('.exhibit-frame');
  const menu=stage.querySelector('.feature-menu'),cap=stage.querySelector('.film-caption'),nav=document.querySelector('.site-head');
  const skip=stage.querySelector('.to-gallery'),reduce=matchMedia('(prefers-reduced-motion:reduce)');
  const clamp=x=>Math.max(0,Math.min(1,x)),smooth=x=>(x=clamp(x),x*x*(3-2*x)),mix=(a,b,p)=>a+(b-a)*p;
@@ -43,6 +43,7 @@
   const x=mix(mix(startX,0,open),edge,land),y=mix(mix(startY,0,open),top,land);
   const width=mix(mix(startW,w,open),endW,land),height=mix(mix(startH,h,open),endH,land);
   place(photo,x,y,width,height);
+  photo.style.setProperty('--paper-amount',String(1-open));
   photo.style.transform='perspective(1400px) rotateY('+(-15*(1-open))+'deg) rotateZ('+(5*(1-open))+'deg)';
   photo.style.boxShadow=open<.999?'0 10px 25px #1b2b252a':'none';
   const u=phase(p,0,.30),v=phase(p,.20,.53);
