@@ -12,12 +12,16 @@
  }
  function setAccess(el,ready){el.inert=!ready;el.style.pointerEvents=ready?'':'none'}
  let previewAttempted=false;
- function updatePlayback(landed,progress){
+ function updatePlayback(landed){
+  if(!landed||clipButton.hidden){
+   previewAttempted=false;
+   if(!clip.hidden)showStill();
+   return;
+  }
+  if(!clip.hidden||demolitionStoppedByUser||previewAttempted||clip.error||document.hidden)return;
   const box=photo.getBoundingClientRect();
   const visible=Math.min(box.bottom,innerHeight)-Math.max(box.top,nav.offsetHeight);
-  if(progress<.60||clipButton.hidden)previewAttempted=false;
-  if(!clip.hidden||demolitionStoppedByUser||previewAttempted||clipButton.hidden||clip.error)return;
-  if(document.hidden||visible<box.height*.5||!landed)return;
+  if(visible<box.height*.5)return;
   previewAttempted=true;
   playDemolition();
  }
@@ -50,12 +54,13 @@
   const emerge=phase(p,.66,.955);
   menu.style.top=(small?top+endH+captionH:top)+'px';if(!small)menu.style.height=endH+captionH+'px';else menu.style.height='';
   menu.style.opacity=String(emerge);menu.style.transform='translate'+(small?'Y(':'X(')+(1-emerge)*(small?30:60)+'px)';
-  place(cap,edge,top+endH,endW,captionH);cap.style.opacity=String(phase(p,.84,.98));setAccess(menu,p>.93);setAccess(cap,p>.93);setAccess(photo,p>.93);
+  const landed=land===1;
+  place(cap,edge,top+endH,endW,captionH);cap.style.opacity=String(phase(p,.84,.98));setAccess(menu,p>.93);setAccess(cap,p>.93);setAccess(photo,landed);
   const cover=phase(p,.22,.58);
   const a=[234,232,222],b=[43,57,60],c=[246,245,239];
   stage.style.backgroundColor='rgb('+a.map((n,i)=>Math.round(mix(mix(n,b[i],cover),c[i],land))).join(',')+')';
   stage.style.setProperty('--grid',String((1-cover)*.85));
-  updatePlayback(land===1,p);
+  updatePlayback(landed);
  }
  function queue(){if(!pending){pending=true;requestAnimationFrame(draw)}}
  function sync(){section.style.setProperty('--bar',nav.offsetHeight+'px');queue()}
