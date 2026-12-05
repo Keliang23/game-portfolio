@@ -183,3 +183,100 @@ if (modelTrack) {
   window.addEventListener('resize', updatePosition);
   updatePosition();
 }
+
+function mountGameReel(reel) {
+  const stage = reel.querySelector('.reel-stage');
+  const viewport = reel.querySelector('.reel-window');
+  const track = reel.querySelector('.reel-track');
+  const cards = Array.from(track.children);
+  const controls = reel.querySelector('.reel-controls');
+  const [back, forward] = controls.querySelectorAll('button');
+  const count = controls.querySelector('output');
+  const header = document.querySelector('.site-head');
+  let stride = 0, travel = 0, top = 0, current = -1, scheduled = false;
+  let lastProgress;
+
+  function render() {
+    scheduled = false;
+    const mode = reel.dataset.mode;
+    if (!mode || !stride) return;
+    const last = cards.length - 1;
+    let progress;
+    if (mode === 'pinned') {
+      const raw = Math.max(0, Math.min(last, (top - reel.getBoundingClientRect().top) / travel * last));
+      // Let each poster settle briefly between sweeps, in either direction.
+      const phase = Math.max(0, Math.min(1, (raw % 1 - .10) / .80));
+      progress = Math.floor(raw) + phase * phase * (3 - 2 * phase);
+    } else {
+      progress = Math.max(0, Math.min(last, viewport.scrollLeft / stride));
+    }
+    if (progress === lastProgress) return;
+    lastProgress = progress;
+    if (mode === 'pinned') track.style.transform = 'translate3d(' + (-progress * stride) + 'px,0,0)';
+    cards.forEach((card, i) => {
+      card.style.setProperty('--drift', (Math.max(-1, Math.min(1, progress-i)) * 5.3) + '%');
+    });
+    const index = Math.round(progress);
+    if (index !== current) {
+      current = index;
+      count.textContent = (index + 1) + ' / ' + cards.length;
+      back.disabled = index === 0;
+      forward.disabled = index === last;
+    }
+  }
+  function schedule() {
+    if (!scheduled && reel.dataset.mode) {
+      scheduled = true;
+      requestAnimationFrame(render);
+    }
+  }
+  function layout() {
+    lastProgress = undefined;
+    if (reducedMotion.matches) {
+      delete reel.dataset.mode;
+      reel.style.height = track.style.transform = '';
+      controls.hidden = true;
+      viewport.scrollLeft = 0;
+      current = -1;
+      return;
+    }
+    controls.hidden = false;
+    top = header.offsetHeight + 8;
+    reel.style.setProperty('--reel-top', top + 'px');
+    const wide = window.innerWidth >= 900;
+    const oldMode = reel.dataset.mode;
+    reel.dataset.mode = wide ? 'pinned' : 'swipe';
+    const stageHeight = stage.offsetHeight;
+    if (stageHeight + top + 8 > window.innerHeight) reel.dataset.mode = 'swipe';
+    const pinned = reel.dataset.mode === 'pinned';
+    stride = viewport.clientWidth + parseFloat(getComputedStyle(track).columnGap);
+    travel = Math.round(window.innerHeight * .70) * (cards.length - 1);
+    reel.style.height = pinned ? stageHeight + travel + 'px' : '';
+    if (!pinned) track.style.transform = '';
+    if (pinned && oldMode !== 'pinned') viewport.scrollLeft = 0;
+    render();
+  }
+  function goTo(index, behavior) {
+    if (reel.dataset.mode === 'pinned') {
+      window.scrollTo({top: window.scrollY + reel.getBoundingClientRect().top - top + travel * index / (cards.length - 1), behavior});
+    } else {
+      viewport.scrollTo({left: stride * index, behavior});
+    }
+  }
+  for (const button of [back, forward]) {
+    button.addEventListener('click', () => goTo(Math.max(0, Math.min(cards.length-1, current + Number(button.dataset.reelStep))), 'smooth'));
+  }
+  track.addEventListener('focusin', event => {
+    if (!reel.dataset.mode || !event.target.matches(':focus-visible')) return;
+    const index = cards.indexOf(event.target.closest('.card'));
+    if (index >= 0) goTo(index, 'instant');
+  });
+  window.addEventListener('scroll', schedule, {passive:true});
+  viewport.addEventListener('scroll', schedule, {passive:true});
+  window.addEventListener('resize', layout);
+  reducedMotion.addEventListener('change', layout);
+  if ('ResizeObserver' in window) new ResizeObserver(layout).observe(stage);
+  layout();
+}
+const gameReel = document.querySelector('.game-reel');
+if (gameReel) mountGameReel(gameReel);
